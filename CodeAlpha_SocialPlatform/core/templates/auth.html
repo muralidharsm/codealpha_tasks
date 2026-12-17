@@ -1,0 +1,4 @@
+{% extends 'base.html' %}{% block content %}
+<section class="card narrow"><small>ACCOUNT</small><h2>{% if signup %}Create account{% else %}Sign in{% endif %}</h2>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Continue →</button></form>
+{% if not signup %}<p><a href="/register/">Create an account</a></p>{% endif %}</section>{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% block content %}
+<div class="layout"><div>
+{% if person %}<div class="card"><small>Member profile</small><h2>@{{person.username}}</h2><p>{{person.profile.bio}}</p>
+<p>{{person.profile.followers.count|default:"0"}} follower{{person.profile.followers.count|default:"0"|pluralize}} · {{person.following.count}} following</p>
+{% if user.is_authenticated %}<form method="post" action="/write/">{% csrf_token %}
+{% if person == user %}<textarea name="body" maxlength="180" placeholder="Your bio">{{person.profile.bio}}</textarea><button name="action" value="bio">Save bio</button>
+{% else %}<input type="hidden" name="id" value="{{person.pk}}"><button name="action" value="follow">{% if user in person.profile.followers.all %}Unfollow{% else %}Follow{% endif %}</button>{% endif %}</form>{% endif %}</div>
+{% else %}<small>Community journal</small><h1>{% if request.GET.feed %}Following{% else %}The latest{% endif %}</h1>
+{% if user.is_authenticated %}<form method="post" action="/write/" class="card">{% csrf_token %}<textarea required name="body" maxlength="600" placeholder="What are you working on?"></textarea><button name="action" value="post">Publish post</button></form>{% endif %}{% endif %}
+{% for post in posts %}<article class="card" id="p{{post.id}}">
+<div class="row"><b>{{post.author.username|first|upper}}</b><a href="/profile/{{post.author.id}}/">@{{post.author.username}}</a><time class="push">{{post.created|timesince}} ago</time></div>
+<p>{{post.body|linebreaksbr}}</p>
+<form method="post" action="/write/" class="row">{% csrf_token %}<input type="hidden" name="id" value="{{post.pk}}">
+<button class="soft" name="action" value="like">{% if user in post.likes.all %}♥ Unlike{% else %}♡ Like{% endif %} · {{post.likes.count}}</button>
+<span>{{post.comments.count}} repl{{post.comments.count|pluralize:"y,ies"}}</span></form>
+{% for c in post.comments.all %}<p class="reply"><a href="/profile/{{c.author.pk}}/">@{{c.author}}</a> {{c.body}}</p>{% endfor %}
+{% if user.is_authenticated %}<form class="row reply" method="post" action="/write/">{% csrf_token %}<input type="hidden" name="id" value="{{post.pk}}"><input name="body" maxlength="240" placeholder="Add a comment" required><button name="action" value="reply">Reply</button></form>{% endif %}
+</article>{% empty %}<p class="card">No posts here yet. Explore the community to find people to follow.</p>{% endfor %}</div>
+<aside><div class="card banner"><small>Ripple / 01</small><h2>Small updates.<br>Shared progress.</h2></div>
+<div class="card"><small>People</small><input id="find" placeholder="Find people">{% for p in people %}<a class="person" href="/profile/{{p.pk}}/"><b>{{p.username|first|upper}}</b>@{{p.username}}</a>{% endfor %}</div></aside></div>
+{% endblock %}
+

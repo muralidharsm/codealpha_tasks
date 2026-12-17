@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Folio Press</title><link rel="stylesheet" href="/static/site.css"></head>
+<body><header><nav><a class="logo" href="/">◩ Folio Press</a><a href="/">Collection</a><a href="/orders/">Orders</a><a href="/cart/">Bag ({{request.session.cart|length}})</a>
+
+{% if user.is_authenticated %}<strong>@{{user.username}}</strong>
+<form method="post" action="/logout/">{% csrf_token %}<button class="soft">Log out</button></form>
+{% else %}<a href="/login/">Sign in</a><a class="btn" href="/register/">Join</a>{% endif %}</nav></header>
+<main>{% for message in messages %}<p class="notice">{{message}}</p>{% endfor %}
+{% block content %}{% endblock %}</main>
+<script src="/static/site.js"></script></body></html>

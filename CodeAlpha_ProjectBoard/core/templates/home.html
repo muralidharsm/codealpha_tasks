@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% block content %}
+{% if not board %}
+<small>Team workspace</small><h1>Projects</h1><form class="card row" method="post">{% csrf_token %}<input name="title" maxlength="80" required placeholder="New project name"><button>Create project</button></form>
+<div class="grid">{% for p in projects %}<a class="card" href="/board/{{p.id}}/"><small>{{p.members.count}} members · {{p.tasks.count}} tasks</small><h2>{{p.title}} →</h2>Owner @{{p.owner}}</a>{% empty %}<p>Create your first project to start a board.</p>{% endfor %}</div>
+{% else %}
+<small>Project board / {{board.members.count}} members</small>
+<div class="row"><h1>{{board.title}}</h1>
+{% if board.owner == user %}<form class="push row" method="post">{% csrf_token %}<input name="username" required placeholder="Teammate username"><button name="action" value="invite" class="soft">Add member</button></form>{% endif %}</div>
+<form method="post" class="card row">{% csrf_token %}<input name="title" required maxlength="120" placeholder="What needs doing?"><select name="assignee" aria-label="Assign new task">{% for u in board.members.all %}<option value="{{u.pk}}">@{{u}}</option>{% endfor %}</select><button name="action" value="create">+ Add task</button></form>
+<div class="row"><small>Workflow</small><button class="push soft" id="mine" data-user="{{user.id}}">My tasks</button></div>
+<div class="grid">{% for stage,tasks in columns %}<section><h3>{{stage}} <span class="tag">{{tasks|length}}</span></h3>
+{% for t in tasks %}<article class="card" data-person="{{t.assignee.pk}}"><small>Card #{{t.pk}}</small><h3>{{t.title}}</h3>
+<form method="post">{% csrf_token %}<input type="hidden" name="task" value="{{t.pk}}">
+<select name="assignee" aria-label="Assignee">{% for u in board.members.all %}<option value="{{u.pk}}" {% if t.assignee == u %}selected{% endif %}>@{{u}}</option>{% endfor %}</select>
+<div class="row"><select name="stage" aria-label="Status">{% for s in stages %}<option {% if s == t.status %}selected{% endif %}>{{s}}</option>{% endfor %}</select><button name="action" value="move">Save</button></div></form>
+<hr><details {% if t.notes.count %}open{% endif %}><summary>Discussion · {{t.notes.count}}</summary>
+{% for n in t.notes.all %}<small>@{{n.author}} · {{n.created|date:"M j, H:i"}}</small><p>{{n.body}}</p>{% endfor %}
+<form method="post">{% csrf_token %}<input type="hidden" name="task" value="{{t.id}}"><textarea name="body" required maxlength="500" placeholder="Write a comment"></textarea><button name="action" value="note" class="soft">Comment</button></form></details></article>{% empty %}<p class="empty">No cards yet</p>{% endfor %}</section>{% endfor %}</div>{% endif %}
+{% endblock %}

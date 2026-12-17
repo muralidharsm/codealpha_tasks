@@ -1,0 +1,21 @@
+{% extends 'base.html' %}{% block content %}
+{% if print %}
+<div class="detail"><div class="art a{{print.art}}"></div><div>
+<small>Edition 0{{print.art}} / A3</small><h1>{{print.name}}</h1><p>{{print.description}}</p><p>Archival matte paper · 297 × 420 mm · Unframed</p>
+<h2>₹{{print.price}}</h2><form method="post" action="/change/{{print.id}}/">{% csrf_token %}<button>Add to bag →</button></form></div></div>
+{% elif page == 'cart' %}
+<h1>Your bag</h1>
+{% for p in items %}<section class="card row"><div class="art a{{p.art}}"></div><strong>{{p.name}}</strong> ₹{{p.price}}
+<form class="push row" method="post" action="/change/{{p.id}}/">{% csrf_token %}<button name="minus" aria-label="Decrease">−</button>{{p.qty}}<button aria-label="Increase">+</button></form>₹{{p.subtotal}}</section>
+{% empty %}<p>No prints yet. <a href="/">Browse the collection</a></p>{% endfor %}
+{% if items %}<h2>Total ₹{{total}}</h2><p>Demo checkout · No shipping or payment · Up to 20 copies per print</p>
+{% if user.is_authenticated %}<form method="post" action="/checkout/">{% csrf_token %}<button>Place demo order</button></form>
+{% else %}<a class="btn" href="/login/?next=/cart/">Sign in to order</a>{% endif %}{% endif %}
+{% elif page == 'orders' %}<h1>Your orders</h1>
+{% for order in orders %}<article class="card"><small>Confirmed · {{order.created}}</small><h2>Order #{{order.id}} · ₹{{order.total}}</h2>
+{% for line in order.lines.all %}<p>{{line.product.name}} × {{line.quantity}} at ₹{{line.price}} each</p>{% endfor %}</article>{% empty %}No orders yet.{% endfor %}
+{% else %}
+<small>Independent print studio / Collection 01</small>
+<div class="row"><h1>Art for quiet spaces.</h1><input id="search" placeholder="Find a print" aria-label="Search prints"></div>
+<div class="grid">{% for p in prints %}<a class="poster" href="/print/{{p.id}}/"><div class="art a{{p.art}}"></div><div class="row">{{p.name}} <span class="push">₹{{p.price}}</span></div></a>{% endfor %}</div><p hidden id="empty">No prints match your search.</p>{% endif %}
+{% endblock %}
